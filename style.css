@@ -345,3 +345,76 @@ h1 {
   .result-summary { flex-direction: column; text-align: center; }
   .quiz-nav { flex-direction: column; }
 }
+
+/* ============================================================
+   RENDER CÔNG THỨC THỦ CÔNG (không cần thư viện ngoài)
+   ============================================================ */
+.formula {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  font-family: 'Cambria Math', 'Times New Roman', serif;
+  font-size: 1.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Phân số */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  margin: 0 3px;
+  line-height: 1;
+}
+.frac > .num {
+  border-bottom: 1.5px solid currentColor;
+  padding: 0 4px 2px 4px;
+}
+.frac > .den {
+  padding: 2px 4px 0 4px;
+}
+
+/* Căn bậc hai */
+.sqrt {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 2px;
+}
+.sqrt > .radical {
+  font-size: 1.15em;
+  line-height: 1;
+  padding-right: 1px;
+}
+.sqrt > .radicand {
+  border-top: 1.5px solid currentColor;
+  padding: 0 3px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Chỉ số dưới */
+.sub {
+  font-size: 0.72em;
+  vertical-align: sub;
+  line-height: 0;
+  margin-left: 1px;
+}
+
+/* Chỉ số trên (mũ) */
+.sup {
+  font-size: 0.72em;
+  vertical-align: super;
+  line-height: 0;
+  margin-left: 1px;
+}
+
+/* Chữ Hy Lạp / ký hiệu */
+.greek { font-style: normal; }
+.mathit { font-style: italic; }
+.mathop { font-style: normal; padding-right: 2px; }
+
+/* Dấu chấm lửng */
+.dots { padding: 0 2px; letter-spacing: 1px; }

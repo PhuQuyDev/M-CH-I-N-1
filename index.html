@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn tập trắc nghiệm - Mạch điện</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- MathJax để hiển thị công thức -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- Màn hình chọn chương -->
+    <div id="screen-home" class="screen active">
+      <h1>Ôn tập trắc nghiệm</h1>
+      <p class="subtitle">Chọn chương để làm bài (có thể chọn nhiều chương)</p>
+
+      <div class="chapter-grid">
+        <label class="chapter-card">
+          <input type="checkbox" value="1" class="chapter-checkbox">
+          <div class="chapter-content">
+            <span class="chapter-num">Chương 1</span>
+            <span class="chapter-title">Các khái niệm cơ bản về mạch điện</span>
+            <span class="chapter-count">18 câu</span>
+          </div>
+        </label>
+
+        <label class="chapter-card">
+          <input type="checkbox" value="2" class="chapter-checkbox">
+          <div class="chapter-content">
+            <span class="chapter-num">Chương 2</span>
+            <span class="chapter-title">Mạch điện một chiều</span>
+            <span class="chapter-count">24 câu</span>
+          </div>
+        </label>
+
+        <label class="chapter-card">
+          <input type="checkbox" value="3" class="chapter-checkbox">
+          <div class="chapter-content">
+            <span class="chapter-num">Chương 3</span>
+            <span class="chapter-title">Mạch điện xoay chiều một pha</span>
+            <span class="chapter-count">32 câu</span>
+          </div>
+        </label>
+
+        <label class="chapter-card">
+          <input type="checkbox" value="4" class="chapter-checkbox">
+          <div class="chapter-content">
+            <span class="chapter-num">Chương 4</span>
+            <span class="chapter-title">Mạng xoay chiều ba pha</span>
+            <span class="chapter-count">26 câu (chưa có đáp án)</span>
+          </div>
+        </label>
+      </div>
+
+      <button id="btn-start" class="btn-primary">Bắt đầu làm bài</button>
+      <p id="home-error" class="error-msg"></p>
+    </div>
+
+    <!-- Màn hình làm bài -->
+    <div id="screen-quiz" class="screen">
+      <div class="quiz-header">
+        <div class="quiz-info">
+          <span id="quiz-progress">Câu 1 / 10</span>
+          <span id="quiz-timer" class="timer">15:00</span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+      </div>
+
+      <div id="question-area">
+        <h2 id="question-text"></h2>
+        <div id="options-area"></div>
+      </div>
+
+      <div class="quiz-nav">
+        <button id="btn-prev" class="btn-secondary">← Câu trước</button>
+        <button id="btn-next" class="btn-primary">Câu sau →</button>
+        <button id="btn-submit" class="btn-submit">Nộp bài</button>
+      </div>
+    </div>
+
+    <!-- Màn hình kết quả -->
+    <div id="screen-result" class="screen">
+      <h1>Kết quả</h1>
+      <div class="result-summary">
+        <div class="score-circle">
+          <span id="result-score">0</span>
+          <small>điểm</small>
+        </div>
+        <div class="result-details">
+          <p>Đúng: <strong id="correct-count">0</strong></p>
+          <p>Sai: <strong id="wrong-count">0</strong></p>
+          <p>Chưa làm: <strong id="unanswered-count">0</strong></p>
+          <p>Tổng câu: <strong id="total-count">0</strong></p>
+        </div>
+      </div>
+
+      <h2>Chi tiết bài làm</h2>
+      <div id="review-area"></div>
+
+      <div class="result-actions">
+        <button id="btn-retry" class="btn-primary">Làm lại</button>
+        <button id="btn-home" class="btn-secondary">Về trang chủ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load data chương -->
+  <script src="data/chuong1.js"></script>
+  <script src="data/chuong2.js"></script>
+  <script src="data/chuong3.js"></script>
+  <script src="data/chuong4.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

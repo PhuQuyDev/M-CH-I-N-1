@@ -1,0 +1,347 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: #f0f4f8;
+  color: #1a202c;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== Trang chủ ===== */
+h1 {
+  text-align: center;
+  color: #1e3a8a;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #4a5568;
+  margin-bottom: 24px;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.chapter-card {
+  display: block;
+  background: #fff;
+  border: 2px solid #cbd5e0;
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+}
+
+.chapter-card:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 12px rgba(59,130,246,.15);
+}
+
+.chapter-checkbox {
+  position: absolute;
+  opacity: 0;
+}
+
+.chapter-checkbox:checked + .chapter-content {
+  color: #1e3a8a;
+}
+
+.chapter-card:has(.chapter-checkbox:checked) {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.chapter-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chapter-num {
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #2563eb;
+}
+
+.chapter-title {
+  font-size: .95rem;
+  color: #2d3748;
+}
+
+.chapter-count {
+  font-size: .8rem;
+  color: #718096;
+}
+
+.btn-primary, .btn-secondary, .btn-submit {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all .2s;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+  display: block;
+  margin: 0 auto;
+}
+
+.btn-primary:hover { background: #1d4ed8; }
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: #2d3748;
+}
+
+.btn-secondary:hover { background: #cbd5e0; }
+
+.btn-submit {
+  background: #16a34a;
+  color: #fff;
+}
+
+.btn-submit:hover { background: #15803d; }
+
+.error-msg {
+  text-align: center;
+  color: #dc2626;
+  margin-top: 12px;
+  font-weight: 600;
+}
+
+/* ===== Làm bài ===== */
+.quiz-header {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+.quiz-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.timer {
+  color: #dc2626;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer.warning { animation: blink 1s infinite; }
+
+@keyframes blink {
+  50% { opacity: .4; }
+}
+
+.progress-bar {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  transition: width .3s;
+}
+
+#question-area {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  min-height: 320px;
+}
+
+#question-text {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  color: #1a202c;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.option:hover {
+  border-color: #93c5fd;
+  background: #f8fafc;
+}
+
+.option.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+.option-letter {
+  font-weight: 700;
+  color: #2563eb;
+  min-width: 24px;
+}
+
+.option-text {
+  flex: 1;
+  line-height: 1.5;
+}
+
+.option input { display: none; }
+
+.quiz-nav {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.quiz-nav .btn-primary,
+.quiz-nav .btn-secondary,
+.quiz-nav .btn-submit {
+  flex: 1;
+  min-width: 120px;
+  margin: 0;
+}
+
+/* ===== Kết quả ===== */
+.result-summary {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 20px 0;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  flex-wrap: wrap;
+}
+
+.score-circle {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 8px solid #2563eb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#result-score {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.score-circle small {
+  color: #718096;
+  font-weight: 600;
+}
+
+.result-details p {
+  margin: 6px 0;
+  font-size: 1.05rem;
+}
+
+#review-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+
+.review-item {
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  border-left: 6px solid #cbd5e0;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+
+.review-item.correct { border-left-color: #16a34a; }
+.review-item.wrong { border-left-color: #dc2626; }
+.review-item.unanswered { border-left-color: #d97706; }
+
+.review-q {
+  font-weight: 600;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+.review-line {
+  margin: 4px 0;
+  font-size: .95rem;
+}
+
+.review-line.correct-ans { color: #16a34a; font-weight: 600; }
+.review-line.your-ans { color: #dc2626; }
+.review-line.your-ans.is-correct { color: #16a34a; }
+
+.review-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.review-tag.correct { background: #dcfce7; color: #166534; }
+.review-tag.wrong { background: #fee2e2; color: #991b1b; }
+.review-tag.unanswered { background: #fef3c7; color: #92400e; }
+
+.result-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.result-actions button { margin: 0; }
+
+.math-inline { display: inline-block; }
+
+@media (max-width: 600px) {
+  body { padding: 10px; }
+  #question-area { padding: 16px; }
+  .result-summary { flex-direction: column; text-align: center; }
+  .quiz-nav { flex-direction: column; }
+}

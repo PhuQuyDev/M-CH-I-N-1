@@ -1,5 +1,5 @@
 // ============================================================
-//  SCRIPT CHÍNH - KHÔNG PHỤ THUỘC THƯ VIỆN NGOÀI
+//  SCRIPT CHÍNH - HỖ TRỢ HÌNH ẢNH
 //  Tự render công thức LaTeX đơn giản bằng HTML + CSS
 // ============================================================
 
@@ -26,21 +26,28 @@ function shuffle(arr) {
 }
 
 function shuffleOptions(q) {
-  const opts = q.options.map((text, i) => ({ text, isCorrect: i === q.answer }));
+  // options có thể là string hoặc object { text, image }
+  const opts = q.options.map((opt, i) => {
+    const isObj = typeof opt === 'object' && opt !== null;
+    return {
+      text: isObj ? opt.text : opt,
+      image: isObj ? (opt.image || null) : null,
+      isCorrect: i === q.answer
+    };
+  });
   const shuffled = shuffle(opts);
   return {
     ...q,
-    options: shuffled.map(o => o.text),
+    options: shuffled.map(o => ({ text: o.text, image: o.image })),
     answer: shuffled.findIndex(o => o.isCorrect),
     hasAnswer: q.answer !== -1 && q.answer !== undefined && q.answer !== null
   };
 }
 
 // ============================================================
-//  HÀM RENDER CÔNG THỨC (thay thế MathJax/KaTeX)
+//  HÀM RENDER CÔNG THỨC
 // ============================================================
 
-// Bảng ký hiệu Hy Lạp và toán tử
 const SYMBOLS = {
   '\\alpha':'α','\\beta':'β','\\gamma':'γ','\\delta':'δ','\\epsilon':'ε',
   '\\varepsilon':'ε','\\zeta':'ζ','\\eta':'η','\\theta':'θ','\\iota':'ι',
@@ -61,8 +68,6 @@ const SYMBOLS = {
   '\\quad':' ','\\,':' ','\\;':' ','\\!':'','\\ ':' ',
 };
 
-// Đọc 1 nhóm {...} bắt đầu từ vị trí i (i trỏ tới '{')
-// Trả về { content, end } với end là vị trí sau '}'
 function readGroup(s, i) {
   if (s[i] !== '{') return { content: s[i], end: i + 1 };
   let depth = 0, start = i + 1;
@@ -76,26 +81,20 @@ function readGroup(s, i) {
   return { content: s.slice(start), end: s.length };
 }
 
-// Render 1 đoạn LaTeX -> HTML
 function renderLatex(src) {
   let out = '';
   let i = 0;
   while (i < src.length) {
     const c = src[i];
-
-    // ----- Lệnh bắt đầu bằng backslash -----
     if (c === '\\') {
-      // Đọc tên lệnh
       let j = i + 1;
       if (j >= src.length) { i++; continue; }
-      // Lệnh 1 ký tự (\, \; \! \ )
       if (!/[a-zA-Z]/.test(src[j])) {
         const key = '\\' + src[j];
         out += SYMBOLS[key] !== undefined ? SYMBOLS[key] : src[j];
         i = j + 1;
         continue;
       }
-      // Lệnh nhiều ký tự
       while (j < src.length && /[a-zA-Z]/.test(src[j])) j++;
       const cmd = src.slice(i, j);
 
@@ -106,25 +105,20 @@ function renderLatex(src) {
         i = g2.end;
         continue;
       }
-
       if (cmd === '\\sqrt') {
         const g = readGroup(src, j);
         out += `<span class="sqrt"><span class="radical">√</span><span class="radicand">${renderLatex(g.content)}</span></span>`;
         i = g.end;
         continue;
       }
-
       if (cmd === '\\text' || cmd === '\\mathrm') {
         const g = readGroup(src, j);
         out += `<span class="mathop">${escapeHtml(g.content)}</span>`;
         i = g.end;
         continue;
       }
-
-      // Ký hiệu đã biết
       if (SYMBOLS[cmd] !== undefined) {
         const val = SYMBOLS[cmd];
-        // Nếu là hàm (sin, cos...) -> chữ đứng
         if (/^\\(sin|cos|tan|cot|arcsin|arccos|arctan|log|ln|exp|max|min)$/.test(cmd)) {
           out += `<span class="mathop">${val}</span>`;
         } else {
@@ -133,31 +127,23 @@ function renderLatex(src) {
         i = j;
         continue;
       }
-
-      // Lệnh lạ -> in nguyên văn
       out += escapeHtml(cmd);
       i = j;
       continue;
     }
-
-    // ----- Chỉ số dưới _{...} -----
     if (c === '_') {
       const g = readGroup(src, i + 1);
       out += `<span class="sub">${renderLatex(g.content)}</span>`;
       i = g.end;
       continue;
     }
-
-    // ----- Chỉ số trên ^{...} -----
     if (c === '^') {
       const g = readGroup(src, i + 1);
       out += `<span class="sup">${renderLatex(g.content)}</span>`;
       i = g.end;
       continue;
     }
-
-    // ----- Ký tự thường -----
-    if (c === '{' || c === '}') { i++; continue; } // bỏ ngoặc nhóm
+    if (c === '{' || c === '}') { i++; continue; }
     out += escapeHtml(c);
     i++;
   }
@@ -168,28 +154,44 @@ function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// Hàm chính: biến chuỗi có $...$ thành HTML (escape phần text thường)
 function renderFormula(text) {
   if (!text) return '';
   let out = '';
   let i = 0;
   while (i < text.length) {
     const start = text.indexOf('$', i);
-    if (start === -1) {
-      out += escapeHtml(text.slice(i));
-      break;
-    }
+    if (start === -1) { out += escapeHtml(text.slice(i)); break; }
     out += escapeHtml(text.slice(i, start));
     const end = text.indexOf('$', start + 1);
-    if (end === -1) {
-      out += escapeHtml(text.slice(start));
-      break;
-    }
+    if (end === -1) { out += escapeHtml(text.slice(start)); break; }
     const latex = text.slice(start + 1, end);
     out += `<span class="formula">${renderLatex(latex)}</span>`;
     i = end + 1;
   }
   return out;
+}
+
+// ============================================================
+//  LIGHTBOX
+// ============================================================
+
+function openLightbox(src) {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  img.src = src;
+  lb.classList.add('active');
+}
+
+function initLightbox() {
+  const lb = document.getElementById('lightbox');
+  const closeBtn = document.getElementById('lightbox-close');
+  if (!lb) return;
+  lb.addEventListener('click', (e) => {
+    if (e.target === lb || e.target === closeBtn) lb.classList.remove('active');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') lb.classList.remove('active');
+  });
 }
 
 // ============================================================
@@ -205,7 +207,6 @@ function showScreen(id) {
 document.getElementById('btn-start').addEventListener('click', () => {
   const checks = [...document.querySelectorAll('.chapter-checkbox:checked')];
   const errorEl = document.getElementById('home-error');
-
   if (checks.length === 0) {
     errorEl.textContent = '⚠ Vui lòng chọn ít nhất 1 chương!';
     return;
@@ -214,7 +215,6 @@ document.getElementById('btn-start').addEventListener('click', () => {
 
   let all = [];
   checks.forEach(cb => { all = all.concat(getChapterData(parseInt(cb.value))); });
-
   if (all.length === 0) {
     errorEl.textContent = '⚠ Chương đã chọn chưa có dữ liệu câu hỏi!';
     return;
@@ -248,6 +248,13 @@ function updateTimerDisplay() {
   el.classList.toggle('warning', state.timeLeft <= 60);
 }
 
+// Render 1 ảnh (có thể click để phóng to)
+function renderImageHtml(src, cssClass) {
+  if (!src) return '';
+  const cls = cssClass || 'question-image';
+  return `<img src="${src}" class="${cls}" alt="Hình minh hoạ" onclick="openLightbox('${src.replace(/'/g, "\\'")}')" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '<div style=\\'color:#dc2626;font-size:.85rem;padding:8px;\\'>⚠ Không tải được ảnh: ${src}</div>');">`;
+}
+
 function renderQuestion() {
   const q = state.questions[state.current];
   const total = state.questions.length;
@@ -256,7 +263,13 @@ function renderQuestion() {
   document.getElementById('progress-fill').style.width = `${((state.current + 1) / total) * 100}%`;
 
   const qText = document.getElementById('question-text');
-  qText.innerHTML = `Câu ${state.current + 1}. ${renderFormula(q.question)}`;
+  // Xử lý câu hỏi + ảnh câu hỏi
+  let qHtml = `Câu ${state.current + 1}. ${renderFormula(q.question)}`;
+
+  if (q.image) {
+    qHtml += `<div class="question-image-wrap">${renderImageHtml(q.image, 'question-image')}</div>`;
+  }
+  qText.innerHTML = qHtml;
 
   const optionsArea = document.getElementById('options-area');
   optionsArea.innerHTML = '';
@@ -266,14 +279,29 @@ function renderQuestion() {
 
   const userChoice = state.answers[state.current];
 
-  q.options.forEach((optText, idx) => {
+  q.options.forEach((opt, idx) => {
     const letter = String.fromCharCode(65 + idx);
+    const optText = opt.text;
+    const optImage = opt.image;
+
     const div = document.createElement('div');
-    div.className = 'option' + (userChoice === idx ? ' selected' : '');
-    div.innerHTML = `
-      <span class="option-letter">${letter}.</span>
-      <span class="option-text">${renderFormula(optText)}</span>
-    `;
+    const hasImage = !!optImage;
+    div.className = 'option' + (userChoice === idx ? ' selected' : '') + (hasImage ? ' has-image' : '');
+
+    if (hasImage) {
+      div.innerHTML = `
+        <div class="option-header">
+          <span class="option-letter">${letter}.</span>
+          <span class="option-text">${renderFormula(optText || '')}</span>
+        </div>
+        ${renderImageHtml(optImage, 'option-image')}
+      `;
+    } else {
+      div.innerHTML = `
+        <span class="option-letter">${letter}.</span>
+        <span class="option-text">${renderFormula(optText)}</span>
+      `;
+    }
     div.addEventListener('click', () => selectOption(idx));
     optionsArea.appendChild(div);
   });
@@ -298,11 +326,9 @@ function selectOption(idx) {
 document.getElementById('btn-prev').addEventListener('click', () => {
   if (state.current > 0) { state.current--; renderQuestion(); }
 });
-
 document.getElementById('btn-next').addEventListener('click', () => {
   if (state.current < state.questions.length - 1) { state.current++; renderQuestion(); }
 });
-
 document.getElementById('btn-submit').addEventListener('click', () => {
   const un = state.answers.filter(a => a === null).length;
   if (un > 0 && !confirm(`Bạn còn ${un} câu chưa làm. Vẫn nộp bài?`)) return;
@@ -317,7 +343,6 @@ function autoSubmit() {
 function submitQuiz() {
   clearInterval(state.timer);
   let correct = 0, wrong = 0, unanswered = 0;
-
   state.questions.forEach((q, i) => {
     const ans = state.answers[i];
     if (ans === null) unanswered++;
@@ -345,7 +370,6 @@ function renderReview() {
   state.questions.forEach((q, i) => {
     const ans = state.answers[i];
     let status, statusText;
-
     if (!q.hasAnswer) { status = 'unanswered'; statusText = 'Chưa có đáp án'; }
     else if (ans === null) { status = 'unanswered'; statusText = 'Chưa làm'; }
     else if (ans === q.answer) { status = 'correct'; statusText = 'Đúng'; }
@@ -355,22 +379,30 @@ function renderReview() {
     item.className = `review-item ${status}`;
 
     const correctLetter = q.hasAnswer ? String.fromCharCode(65 + q.answer) : '?';
-    const correctText = q.hasAnswer ? renderFormula(q.options[q.answer]) : '(chưa có đáp án)';
+    const correctOpt = q.hasAnswer ? q.options[q.answer] : null;
+    const correctText = correctOpt ? (correctOpt.text || '') : '(chưa có đáp án)';
+    const correctImg = correctOpt && correctOpt.image ? renderImageHtml(correctOpt.image, 'review-image') : '';
+
+    let qImg = q.image ? renderImageHtml(q.image, 'review-image') : '';
 
     let yourLine = '';
     if (ans !== null) {
       const yourLetter = String.fromCharCode(65 + ans);
+      const yourOpt = q.options[ans];
       const isCorrect = q.hasAnswer && ans === q.answer;
+      const yourImg = yourOpt && yourOpt.image ? renderImageHtml(yourOpt.image, 'review-image') : '';
       yourLine = `<div class="review-line your-ans ${isCorrect ? 'is-correct' : ''}">
-        Bạn chọn: <strong>${yourLetter}. ${renderFormula(q.options[ans])}</strong>
+        Bạn chọn: <strong>${yourLetter}. ${renderFormula(yourOpt ? yourOpt.text : '')}</strong>
+        ${yourImg}
       </div>`;
     }
 
     item.innerHTML = `
       <span class="review-tag ${status}">${statusText}</span>
       <div class="review-q">Câu ${i + 1}. ${renderFormula(q.question)}</div>
+      ${qImg}
       ${yourLine}
-      ${q.hasAnswer ? `<div class="review-line correct-ans">Đáp án đúng: ${correctLetter}. ${correctText}</div>` : ''}
+      ${q.hasAnswer ? `<div class="review-line correct-ans">Đáp án đúng: ${correctLetter}. ${renderFormula(correctText)}${correctImg}</div>` : ''}
     `;
     area.appendChild(item);
   });
@@ -383,3 +415,6 @@ document.getElementById('btn-home').addEventListener('click', () => {
   clearInterval(state.timer);
   showScreen('screen-home');
 });
+
+// Khởi tạo lightbox khi load
+window.addEventListener('load', initLightbox);

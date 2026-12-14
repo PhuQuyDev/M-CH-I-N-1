@@ -60,12 +60,14 @@ window.CHUONG_1 = [
     answer: 1
   },
   {
-    question: "Khi ghép các nguồn suất điện động như hình vẽ giá trị nguồn tổng sẽ ...... (Mỗi nguồn có sđđ $e$; điện trở trong $r_0$. Ghép nối tiếp n nguồn → Bộ nguồn có sđđ: $E$; điện trở trong $R_0 = n.r_0$)",
+    question: "Khi ghép các nguồn suất điện động như hình vẽ giá trị nguồn tổng sẽ ......",
+    image: "images/cau1301.png",
     options: ["giảm", "tăng", "không đổi"],
-    answer: 0
+    answer: 1
   },
   {
-    question: "Để tính điện trở tương đương trong mạch điện như hình vẽ ta sử dụng công thức (mạch nối tiếp $R_1, R_2, \\dots, R_n$)",
+    question: "Để tính điện trở tương đương trong mạch điện như hình vẽ ta sử dụng công thức",
+    image: "images/cau1401.png",
     options: [
       "$R_{TĐ} = R_1 + R_2 + \\dots + R_n$",
       "$R_{TĐ} = n.R$",
@@ -75,7 +77,8 @@ window.CHUONG_1 = [
     answer: 0
   },
   {
-    question: "Để tính điện trở tương đương trong mạch điện như hình vẽ ta sử dụng công thức (mạch song song gồm các nhánh $R_1, R_2, \\dots, R_n$)",
+    question: "Để tính điện trở tương đương trong mạch điện như hình vẽ ta sử dụng công thức",
+    image: "images/cau1501.png",
     options: [
       "$R_{TĐ} = R_1 + R_2 + \\dots + R_n$",
       "$R_{TĐ} = n.R$",

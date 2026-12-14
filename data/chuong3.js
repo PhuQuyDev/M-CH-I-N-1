@@ -1,6 +1,7 @@
 window.CHUONG_3 = [
   {
     question: "Hình vẽ bên là đồ thị dạng sóng của dòng điện $i = I_m.\\sin(\\omega t + \\varphi)$ (đồ thị hình sin dao động giữa $+I_m$ và $-I_m$):",
+    image: "images/cau0103.png",
     options: ["một chiều", "xoay chiều một pha", "xoay chiều ba pha"],
     answer: 1
   },
@@ -71,21 +72,25 @@ window.CHUONG_3 = [
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$ dưới điện áp $U$. Cảm kháng của cuộn dây được xác định theo công thức:",
+    image: "images/cau1403.png",
     options: ["$X_L = \\frac{1}{C.\\omega}\\ (\\Omega)$", "$X_L = LR\\ (\\Omega)$", "$X_L = L\\omega\\ (\\Omega)$"],
     answer: 2
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$ dưới điện áp $U$. Dung kháng của tụ điện được xác định theo công thức:",
+    image: "images/cau1403.png",
     options: ["$X_C = \\frac{1}{C.\\omega}\\ (\\Omega)$", "$X_C = CR\\ (\\Omega)$", "$X_C = C\\omega\\ (\\Omega)$"],
     answer: 0
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$ ($I$ là giá trị hiệu dụng của dòng điện, $X$ tổng trở trong mạch). Giá trị hiệu dụng của điện áp được xác định theo công thức:",
+    image: "images/cau1403.png",
     options: ["$U = I.X\\ (V)$", "$U = I/X\\ (V)$", "$U = I + X\\ (V)$", "$U = I - X\\ (V)$"],
     answer: 0
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$. Tổng trở của mạch được xác định theo công thức:",
+    image: "images/cau1403.png",
     options: [
       "$X = \\sqrt{(X_L + X_C)^2}\\ (\\Omega)$",
       "$X = \\sqrt{R^2 + (X_L)^2}\\ (\\Omega)$",
@@ -105,7 +110,8 @@ window.CHUONG_3 = [
     answer: 1
   },
   {
-    question: "Trong sơ đồ tam giác công suất (cạnh kề $P$, cạnh đối $Q$, cạnh huyền $S$, góc $\\varphi$), để giảm tổn thất cần làm gì?",
+    question: "Trong sơ đồ tam giác công suất để giảm tổn thất cần làm gì?",
+    image: "images/cau2003.png",
     options: [
       "Tăng giá trị $Q$ để tăng góc $\\varphi$",
       "Giảm giá trị $Q$ để giảm góc $\\varphi$",
@@ -136,6 +142,7 @@ window.CHUONG_3 = [
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$ biết $R = 50\\ (\\Omega)$, hiệu điện thế xoay chiều $U = 220\\ (V)$, $f = 50\\ (Hz)$. Biểu thức dòng điện $i$ qua mạch là:",
+    image: "images/cau2503.png",
     options: [
       "$i = 4,4\\sqrt{2}\\sin 100\\pi t\\ (A)$",
       "$i = 4,4\\sqrt{2}\\sin(100\\pi t + \\frac{\\pi}{2})\\ (A)$",
@@ -146,6 +153,7 @@ window.CHUONG_3 = [
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$. $R = 30\\ (\\Omega)$, $C = 1/\\pi\\ (F)$, $L = 0,2/\\pi\\ (H)$, $U = 220\\ (V)$, $f = 50\\ (Hz)$. Cảm kháng cuộn dây $X_L$; Dung kháng tụ điện $X_C$ có giá trị:",
+    image: "images/cau2603.png",
     options: [
       "$X_L = 40\\ (\\Omega); X_C = 1/10\\ (\\Omega)$",
       "$X_L = 30\\ (\\Omega); X_C = 1/10\\ (\\Omega)$",
@@ -156,21 +164,25 @@ window.CHUONG_3 = [
   },
   {
     question: "Cho mạch nối tiếp $R, L, C$ với $R = 3\\ (\\Omega)$, $L = \\frac{1}{10\\pi}\\ (H)$, $i = 10\\sin 40\\pi t$. Tổng trở mạch có giá trị:",
+    image: "images/cau2703.png",
     options: ["$X = 8\\ (\\Omega)$", "$X = 7\\ (\\Omega)$", "$X = 6\\ (\\Omega)$", "$X = 5\\ (\\Omega)$"],
     answer: 3
   },
   {
     question: "Cho mạch điện có $R = 3\\ (\\Omega)$, $L = \\frac{1}{10\\pi}\\ (H)$, $i = 10\\sin 40\\pi t$. Biên độ dao động của điện áp trong mạch có giá trị:",
+    image: "images/cau2803.png",
     options: ["$U_0 = 50\\ V$", "$U_0 = 60\\ V$", "$U_0 = 70\\ V$", "$U_0 = 80\\ V$"],
     answer: 0
   },
   {
     question: "Cho mạch điện có $R = 3\\ (\\Omega)$, $C = \\frac{1}{16\\pi}\\ (F)$, $u = 10\\sin 4\\pi t\\ (V)$. Tổng trở trong mạch có giá trị:",
+    image: "images/cau2903.png",
     options: ["$X = 5\\ (\\Omega)$", "$X = 6\\ (\\Omega)$", "$X = 7\\ (\\Omega)$", "$X = 8\\ (\\Omega)$"],
     answer: 0
   },
   {
     question: "Cho mạch điện có $R = 3\\ (\\Omega)$, $C = \\frac{1}{16\\pi}\\ (F)$, $u = 10\\sin 4\\pi t\\ (V)$. Biên độ dao động của dòng điện trong mạch có giá trị:",
+    image: "images/cau3003.png",
     options: ["$I_0 = 1A$", "$I_0 = 2A$", "$I_0 = 3A$", "$I_0 = 4A$"],
     answer: 1
   },

@@ -40,42 +40,50 @@ window.CHUONG_2 = [
     answer: 1
   },
   {
-    question: "Các phần tử trong mạch điện như hình vẽ (mạch nối tiếp $R_1, R_2, \\dots, R_n$) được ghép theo kiểu nào?",
+    question: "Các phần tử trong mạch điện như hình vẽ được ghép theo kiểu nào?",
+    image: "images/cau0902.png",
     options: ["Nối tiếp", "Song song", "Hỗn hợp", "Cả 3 kiểu ghép trên"],
     answer: 0
   },
   {
-    question: "Các phần tử trong mạch điện như hình vẽ (mạch song song gồm các nhánh $R_1, R_2, \\dots, R_n$) được ghép theo kiểu nào?",
+    question: "Các phần tử trong mạch điện như hình vẽ được ghép theo kiểu nào?",
+    image: "images/cau1002.png",
     options: ["Nối tiếp", "Song song", "Hỗn hợp", "Cả 3 kiểu ghép trên"],
     answer: 1
   },
   {
+  image: "images/cau1102.png",
     question: "Cho đoạn mạch điện với $R = 20\\Omega$, $U = 10V$. Giá trị của $I$ là:",
     options: ["$I = 1,5\\ (A)$", "$I = 2,5\\ (A)$", "$I = 3,5\\ (A)$", "$I = 0,5\\ (A)$"],
     answer: 3
   },
   {
+  image: "images/cau1202.png",
     question: "Cho đoạn mạch điện với $R = 20\\Omega$, $I = 5A$. Giá trị của $U$ là:",
     options: ["$U = 100\\ (V)$", "$U = 120\\ (V)$", "$U = 150\\ (V)$", "$U = 200\\ (V)$"],
     answer: 0
   },
   {
+  image: "images/cau1302.png",
     question: "Cho đoạn mạch điện với $U = 220\\ (V)$, $I = 1A$. Giá trị của $P$ là:",
     options: ["$P = 100\\ (W)$", "$P = 200\\ (W)$", "$P = 220\\ (W)$", "$P = 230\\ (W)$"],
     answer: 2
   },
   {
-    question: "Cho đoạn mạch nối tiếp $R_1 = R_2 = R_3 = \\dots = R_n = 8\\ (\\Omega)$, $n = 10$. Khi đó $R_{TĐ}$ có giá trị:",
+    question: "Cho đoạn mạch như hình vẽ với $R_1 = R_2 = R_3 = \\dots = R_n = 8\\ (\\Omega)$, $n = 10$. Khi đó $R_{TĐ}$ có giá trị:",
+    image: "images/cau1402.png",
     options: ["$R_{TĐ} = 60\\ (\\Omega)$", "$R_{TĐ} = 70\\ (\\Omega)$", "$R_{TĐ} = 80\\ (\\Omega)$", "$R_{TĐ} = 90\\ (\\Omega)$"],
     answer: 2
   },
   {
-    question: "Cho đoạn mạch nối tiếp $R_1 = R_2 = \\dots = R_n = 8\\ (\\Omega)$, $n = 10$, dòng điện $I = 3A$. Khi đó $U$ có giá trị:",
+    question: "Cho đoạn mạch như hình vẽ với $R_1 = R_2 = \\dots = R_n = 8\\ (\\Omega)$, $n = 10$, dòng điện $I = 3A$. Khi đó $U$ có giá trị:", 
+    image: "images/cau1502.png",
     options: ["$U = 220\\ (V)$", "$U = 240\\ (V)$", "$U = 260\\ (V)$", "$U = 280\\ (V)$"],
     answer: 1
   },
   {
-    question: "Cho đoạn mạch song song với $U = 24\\ (V)$, $I_1 = 2\\ (A)$, $I_2 = 4\\ (A)$, $I_n = 6\\ (A)$. Khi đó $R_1, R_2, R_n$ có giá trị:",
+    question: "Cho đoạn mạch như hình vẽ với $U = 24\\ (V)$, $I_1 = 2\\ (A)$, $I_2 = 4\\ (A)$, $I_n = 6\\ (A)$. Khi đó $R_1, R_2, R_n$ có giá trị:",
+    image: "images/cau1602.png",
     options: [
       "$R_1 = 12\\ (\\Omega); R_2 = 4\\ (\\Omega); R_n = 8\\ (\\Omega)$",
       "$R_1 = 4\\ (\\Omega); R_2 = 6\\ (\\Omega); R_n = 2\\ (\\Omega)$",
@@ -86,6 +94,7 @@ window.CHUONG_2 = [
   },
   {
     question: "Cho mạch kín với $E = 231V$; $R = 22\\Omega$; $r_0 = 0,1\\Omega$; $R_d = 1\\Omega$. Dòng điện trong mạch, điện áp trên tải $R$ có giá trị:",
+    image: "images/cau1702.png",
     options: [
       "$I = 10\\ (A); U = 220\\ (V)$",
       "$I = 12\\ (A); U = 220\\ (V)$",
@@ -96,11 +105,13 @@ window.CHUONG_2 = [
   },
   {
     question: "Cho mạch kín với $I = 3A$; $U_R = 100V$. Điện năng tiêu thụ trên tải $R$ trong 1 giờ có giá trị:",
+    image: "images/cau1802.png",
     options: ["$A = 0,1\\ (kWh)$", "$A = 0,2\\ (kWh)$", "$A = 0,3\\ (kWh)$", "$A = 0,4\\ (kWh)$"],
     answer: 2
   },
   {
     question: "Cho mạch kín với $E = 231V$; $R = 22\\Omega$; $r_0 = 0,1\\Omega$; $R_d = 1\\Omega$. Sụt áp trên đường dây và điện áp ở 2 đầu A-B có giá trị:",
+    image: "images/cau1902.png",
     options: [
       "$U_d = 10\\ (V); U_{AB} = 220\\ (V)$",
       "$U_d = 10\\ (V); U_{AB} = 230\\ (V)$",
@@ -120,7 +131,8 @@ window.CHUONG_2 = [
     answer: 1
   },
   {
-    question: "Cho mạch điện (nút mạch có dòng $i_1$ đi vào, $i_3$ và $i_2$ đi ra) với $i_1 = 15\\ (A)$; $i_3 = 6\\ (A)$; dòng điện $i_2$ có giá trị:",
+    question: "Cho mạch điện với $i_1 = 15\\ (A)$; $i_3 = 6\\ (A)$; dòng điện $i_2$ có giá trị:",
+    image: "images/cau2202.png",
     options: ["$i_2 = 11\\ (A)$", "$i_2 = 10\\ (A)$", "$i_2 = 9\\ (A)$", "$i_2 = 8\\ (A)$"],
     answer: 2
   },

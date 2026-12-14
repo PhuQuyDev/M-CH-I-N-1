@@ -418,3 +418,97 @@ document.getElementById('btn-home').addEventListener('click', () => {
 
 // Khởi tạo lightbox khi load
 window.addEventListener('load', initLightbox);
+
+// ============================================================
+//  FORM BÁO LỖI (Web3Forms)
+// ============================================================
+
+function initReportForm() {
+  const fab = document.getElementById('btn-report');
+  const modal = document.getElementById('report-modal');
+  const closeBtn = document.getElementById('report-close');
+  const cancelBtn = document.getElementById('report-cancel');
+  const form = document.getElementById('report-form');
+  const statusEl = document.getElementById('report-status');
+  const submitBtn = document.getElementById('report-submit');
+
+  if (!fab || !modal || !form) return;
+
+  function openModal() {
+    modal.classList.add('active');
+    statusEl.textContent = '';
+    statusEl.className = 'report-status';
+    setTimeout(() => document.getElementById('report-name').focus(), 100);
+  }
+
+  function closeModal() {
+    modal.classList.remove('active');
+  }
+
+  fab.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  cancelBtn.addEventListener('click', closeModal);
+
+  // Click ra ngoài modal để đóng
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  // ESC để đóng
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
+  });
+
+  // Xử lý gửi form
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById('report-name').value.trim();
+    const message = document.getElementById('report-message').value.trim();
+
+    if (!name || !message) {
+      statusEl.textContent = '⚠ Vui lòng điền đầy đủ tên và nội dung báo lỗi.';
+      statusEl.className = 'report-status error';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Đang gửi...';
+    statusEl.textContent = '';
+    statusEl.className = 'report-status';
+
+    try {
+      const formData = new FormData(form);
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(Object.fromEntries(formData))
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        statusEl.textContent = '✅ Đã gửi báo lỗi! Cảm ơn bạn.';
+        statusEl.className = 'report-status success';
+        form.reset();
+        setTimeout(closeModal, 1800);
+      } else {
+        statusEl.textContent = '❌ ' + (result.message || 'Gửi thất bại, thử lại sau.');
+        statusEl.className = 'report-status error';
+      }
+    } catch (err) {
+      console.error('Report form error:', err);
+      statusEl.textContent = '❌ Không kết nối được. Kiểm tra mạng rồi thử lại.';
+      statusEl.className = 'report-status error';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Gửi báo lỗi';
+    }
+  });
+}
+
+// Gọi khi load trang
+window.addEventListener('load', initReportForm);

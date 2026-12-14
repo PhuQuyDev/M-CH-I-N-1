@@ -117,5 +117,47 @@
   <img id="lightbox-img" src="" alt="">
 </div>
 
+<!-- ===== NÚT BÁO LỖI NỔI ===== -->
+<button id="btn-report" class="report-fab" title="Báo lỗi">
+  ⚠ Báo lỗi
+</button>
+
+<!-- ===== MODAL BÁO LỖI ===== -->
+<div id="report-modal" class="report-modal">
+  <div class="report-modal-content">
+    <div class="report-modal-header">
+      <h3>Báo lỗi cho admin</h3>
+      <span class="report-close" id="report-close">×</span>
+    </div>
+
+    <form id="report-form">
+      <!-- Access key Web3Forms -->
+      <input type="hidden" name="access_key" value="DÁN_ACCESS_KEY_CỦA_BẠN_VÀO_ĐÂY">
+      <input type="hidden" name="subject" value="Báo lỗi từ website ôn tập">
+      <input type="hidden" name="from_name" value="Website ôn tập Mạch điện">
+
+      <label class="report-label">
+        Tên của bạn
+        <input type="text" name="name" id="report-name" placeholder="Ví dụ: Nguyễn Văn A" required>
+      </label>
+
+      <label class="report-label">
+        Nội dung báo lỗi
+        <textarea name="message" id="report-message" rows="5" placeholder="Mô tả lỗi bạn gặp phải: câu nào, chương nào, lỗi gì..." required></textarea>
+      </label>
+
+      <!-- Honeypot chống spam: ẩn, bot sẽ điền vào đây -->
+      <input type="checkbox" name="botcheck" class="report-honeypot" tabindex="-1" autocomplete="off">
+
+      <div class="report-actions">
+        <button type="submit" id="report-submit" class="report-btn-submit">Gửi báo lỗi</button>
+        <button type="button" id="report-cancel" class="report-btn-cancel">Hủy</button>
+      </div>
+
+      <p id="report-status" class="report-status"></p>
+    </form>
+  </div>
+</div>
+
 </body>
 </html>

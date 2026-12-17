@@ -1,6 +1,9 @@
 // ============================================================
-//  SCRIPT CHÍNH - HỖ TRỢ HÌNH ẢNH
-//  Tự render công thức LaTeX đơn giản bằng HTML + CSS
+//  SCRIPT CHÍNH - ĐẦY ĐỦ CHỨC NĂNG
+//  - Render công thức LaTeX (không cần thư viện ngoài)
+//  - Hỗ trợ hình ảnh + lightbox phóng to
+//  - Form báo lỗi (Web3Forms)
+//  - Mật khẩu bảo vệ chương
 // ============================================================
 
 const state = {
@@ -11,10 +14,39 @@ const state = {
   timeLeft: 15 * 60,
 };
 
+// ============================================================
+//  1. LẤY DỮ LIỆU CHƯƠNG
+// ============================================================
+
 function getChapterData(n) {
-  const map = { 1: window.CHUONG_1, 2: window.CHUONG_2, 3: window.CHUONG_3, 4: window.CHUONG_4 };
+  const map = {
+    1: window.CHUONG_1,
+    2: window.CHUONG_2,
+    3: window.CHUONG_3,
+    4: window.CHUONG_4,
+  };
   return map[n] || [];
 }
+
+function getChapterConfig(n) {
+  const map = {
+    1: window.CHUONG_1_CONFIG,
+    2: window.CHUONG_2_CONFIG,
+    3: window.CHUONG_3_CONFIG,
+    4: window.CHUONG_4_CONFIG,
+  };
+  return map[n] || null;
+}
+
+function getChapterPassword(n) {
+  const cfg = getChapterConfig(n);
+  if (!cfg || !cfg.password) return null;
+  return String(cfg.password);
+}
+
+// ============================================================
+//  2. TIỆN ÍCH
+// ============================================================
 
 function shuffle(arr) {
   const a = arr.slice();
@@ -26,7 +58,6 @@ function shuffle(arr) {
 }
 
 function shuffleOptions(q) {
-  // options có thể là string hoặc object { text, image }
   const opts = q.options.map((opt, i) => {
     const isObj = typeof opt === 'object' && opt !== null;
     return {
@@ -45,7 +76,7 @@ function shuffleOptions(q) {
 }
 
 // ============================================================
-//  HÀM RENDER CÔNG THỨC
+//  3. RENDER CÔNG THỨC LATEX (HTML thuần)
 // ============================================================
 
 const SYMBOLS = {
@@ -151,7 +182,7 @@ function renderLatex(src) {
 }
 
 function escapeHtml(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function renderFormula(text) {
@@ -172,12 +203,20 @@ function renderFormula(text) {
 }
 
 // ============================================================
-//  LIGHTBOX
+//  4. ẢNH + LIGHTBOX
 // ============================================================
+
+function renderImageHtml(src, cssClass) {
+  if (!src) return '';
+  const cls = cssClass || 'question-image';
+  const safeSrc = String(src).replace(/'/g, "\\'");
+  return `<img src="${src}" class="${cls}" alt="Hình minh hoạ" onclick="openLightbox('${safeSrc}')" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '<div style=\\'color:#dc2626;font-size:.85rem;padding:8px;\\'>⚠ Không tải được ảnh: ${src}</div>');">`;
+}
 
 function openLightbox(src) {
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lightbox-img');
+  if (!lb || !img) return;
   img.src = src;
   lb.classList.add('active');
 }
@@ -195,7 +234,7 @@ function initLightbox() {
 }
 
 // ============================================================
-//  GIAO DIỆN
+//  5. CHUYỂN MÀN HÌNH
 // ============================================================
 
 function showScreen(id) {
@@ -204,31 +243,111 @@ function showScreen(id) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-document.getElementById('btn-start').addEventListener('click', () => {
+// ============================================================
+//  6. MẬT KHẨU CHƯƠNG
+// ============================================================
+
+function updatePasswordVisibility() {
   const checks = [...document.querySelectorAll('.chapter-checkbox:checked')];
-  const errorEl = document.getElementById('home-error');
-  if (checks.length === 0) {
-    errorEl.textContent = '⚠ Vui lòng chọn ít nhất 1 chương!';
-    return;
+  let hasLocked = false;
+
+  // Đánh dấu thẻ chương bị khóa
+  document.querySelectorAll('.chapter-card').forEach(card => {
+    const cb = card.querySelector('.chapter-checkbox');
+    if (!cb) return;
+    const n = parseInt(cb.value);
+    const pw = getChapterPassword(n);
+    card.classList.toggle('locked', !!pw);
+  });
+
+  checks.forEach(cb => {
+    const n = parseInt(cb.value);
+    if (getChapterPassword(n)) hasLocked = true;
+  });
+
+  const area = document.getElementById('password-area');
+  const input = document.getElementById('chapter-password');
+  const err = document.getElementById('password-error');
+  if (!area) return;
+
+  if (hasLocked) {
+    area.style.display = 'block';
+  } else {
+    area.style.display = 'none';
+    if (input) input.value = '';
+    if (err) err.textContent = '';
   }
-  errorEl.textContent = '';
+}
 
-  let all = [];
-  checks.forEach(cb => { all = all.concat(getChapterData(parseInt(cb.value))); });
-  if (all.length === 0) {
-    errorEl.textContent = '⚠ Chương đã chọn chưa có dữ liệu câu hỏi!';
-    return;
-  }
+function initChapterCheckboxes() {
+  document.querySelectorAll('.chapter-checkbox').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const homeErr = document.getElementById('home-error');
+      const pwErr = document.getElementById('password-error');
+      if (homeErr) homeErr.textContent = '';
+      if (pwErr) pwErr.textContent = '';
+      updatePasswordVisibility();
+    });
+  });
+}
 
-  state.questions = shuffle(all).map(shuffleOptions);
-  state.current = 0;
-  state.answers = new Array(state.questions.length).fill(null);
-  state.timeLeft = 15 * 60;
+// ============================================================
+//  7. BẮT ĐẦU LÀM BÀI
+// ============================================================
 
-  startTimer();
-  renderQuestion();
-  showScreen('screen-quiz');
-});
+function initStartButton() {
+  const btn = document.getElementById('btn-start');
+  if (!btn) return;
+
+  btn.addEventListener('click', () => {
+    const checks = [...document.querySelectorAll('.chapter-checkbox:checked')];
+    const errorEl = document.getElementById('home-error');
+    const pwErrEl = document.getElementById('password-error');
+    const pwInput = document.getElementById('chapter-password');
+
+    if (checks.length === 0) {
+      if (errorEl) errorEl.textContent = '⚠ Vui lòng chọn ít nhất 1 chương!';
+      return;
+    }
+    if (errorEl) errorEl.textContent = '';
+    if (pwErrEl) pwErrEl.textContent = '';
+
+    // Kiểm tra mật khẩu cho từng chương được chọn
+    const entered = pwInput ? pwInput.value : '';
+    for (const cb of checks) {
+      const n = parseInt(cb.value);
+      const required = getChapterPassword(n);
+      if (required !== null && entered !== required) {
+        if (pwErrEl) pwErrEl.textContent = `❌ Mật khẩu chương ${n} không đúng!`;
+        if (pwInput) pwInput.focus();
+        return;
+      }
+    }
+
+    // Gom câu hỏi
+    let all = [];
+    checks.forEach(cb => { all = all.concat(getChapterData(parseInt(cb.value))); });
+
+    if (all.length === 0) {
+      if (errorEl) errorEl.textContent = '⚠ Chương đã chọn chưa có dữ liệu câu hỏi!';
+      return;
+    }
+
+    // Trộn câu hỏi + đáp án
+    state.questions = shuffle(all).map(shuffleOptions);
+    state.current = 0;
+    state.answers = new Array(state.questions.length).fill(null);
+    state.timeLeft = 15 * 60;
+
+    startTimer();
+    renderQuestion();
+    showScreen('screen-quiz');
+  });
+}
+
+// ============================================================
+//  8. ĐỒNG HỒ
+// ============================================================
 
 function startTimer() {
   clearInterval(state.timer);
@@ -236,7 +355,10 @@ function startTimer() {
   state.timer = setInterval(() => {
     state.timeLeft--;
     updateTimerDisplay();
-    if (state.timeLeft <= 0) { clearInterval(state.timer); autoSubmit(); }
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      autoSubmit();
+    }
   }, 1000);
 }
 
@@ -244,34 +366,36 @@ function updateTimerDisplay() {
   const m = Math.floor(state.timeLeft / 60);
   const s = state.timeLeft % 60;
   const el = document.getElementById('quiz-timer');
+  if (!el) return;
   el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   el.classList.toggle('warning', state.timeLeft <= 60);
 }
 
-// Render 1 ảnh (có thể click để phóng to)
-function renderImageHtml(src, cssClass) {
-  if (!src) return '';
-  const cls = cssClass || 'question-image';
-  return `<img src="${src}" class="${cls}" alt="Hình minh hoạ" onclick="openLightbox('${src.replace(/'/g, "\\'")}')" onerror="this.style.display='none'; this.insertAdjacentHTML('afterend', '<div style=\\'color:#dc2626;font-size:.85rem;padding:8px;\\'>⚠ Không tải được ảnh: ${src}</div>');">`;
-}
+// ============================================================
+//  9. RENDER CÂU HỎI
+// ============================================================
 
 function renderQuestion() {
   const q = state.questions[state.current];
   const total = state.questions.length;
 
-  document.getElementById('quiz-progress').textContent = `Câu ${state.current + 1} / ${total}`;
-  document.getElementById('progress-fill').style.width = `${((state.current + 1) / total) * 100}%`;
+  const progress = document.getElementById('quiz-progress');
+  if (progress) progress.textContent = `Câu ${state.current + 1} / ${total}`;
+
+  const fill = document.getElementById('progress-fill');
+  if (fill) fill.style.width = `${((state.current + 1) / total) * 100}%`;
 
   const qText = document.getElementById('question-text');
-  // Xử lý câu hỏi + ảnh câu hỏi
-  let qHtml = `Câu ${state.current + 1}. ${renderFormula(q.question)}`;
+  if (!qText) return;
 
+  let qHtml = `Câu ${state.current + 1}. ${renderFormula(q.question)}`;
   if (q.image) {
     qHtml += `<div class="question-image-wrap">${renderImageHtml(q.image, 'question-image')}</div>`;
   }
   qText.innerHTML = qHtml;
 
   const optionsArea = document.getElementById('options-area');
+  if (!optionsArea) return;
   optionsArea.innerHTML = '';
 
   const oldWarn = document.getElementById('question-warning');
@@ -314,8 +438,10 @@ function renderQuestion() {
     optionsArea.insertAdjacentElement('afterend', warn);
   }
 
-  document.getElementById('btn-prev').disabled = state.current === 0;
-  document.getElementById('btn-next').disabled = state.current === total - 1;
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  if (btnPrev) btnPrev.disabled = state.current === 0;
+  if (btnNext) btnNext.disabled = state.current === total - 1;
 }
 
 function selectOption(idx) {
@@ -323,26 +449,47 @@ function selectOption(idx) {
   renderQuestion();
 }
 
-document.getElementById('btn-prev').addEventListener('click', () => {
-  if (state.current > 0) { state.current--; renderQuestion(); }
-});
-document.getElementById('btn-next').addEventListener('click', () => {
-  if (state.current < state.questions.length - 1) { state.current++; renderQuestion(); }
-});
-document.getElementById('btn-submit').addEventListener('click', () => {
-  const un = state.answers.filter(a => a === null).length;
-  if (un > 0 && !confirm(`Bạn còn ${un} câu chưa làm. Vẫn nộp bài?`)) return;
-  submitQuiz();
-});
+// ============================================================
+//  10. NÚT ĐIỀU HƯỚNG
+// ============================================================
+
+function initNavigation() {
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  const btnSubmit = document.getElementById('btn-submit');
+
+  if (btnPrev) {
+    btnPrev.addEventListener('click', () => {
+      if (state.current > 0) { state.current--; renderQuestion(); }
+    });
+  }
+  if (btnNext) {
+    btnNext.addEventListener('click', () => {
+      if (state.current < state.questions.length - 1) { state.current++; renderQuestion(); }
+    });
+  }
+  if (btnSubmit) {
+    btnSubmit.addEventListener('click', () => {
+      const un = state.answers.filter(a => a === null).length;
+      if (un > 0 && !confirm(`Bạn còn ${un} câu chưa làm. Vẫn nộp bài?`)) return;
+      submitQuiz();
+    });
+  }
+}
 
 function autoSubmit() {
   alert('⏰ Hết giờ! Bài làm được nộp tự động.');
   submitQuiz();
 }
 
+// ============================================================
+//  11. CHẤM ĐIỂM
+// ============================================================
+
 function submitQuiz() {
   clearInterval(state.timer);
   let correct = 0, wrong = 0, unanswered = 0;
+
   state.questions.forEach((q, i) => {
     const ans = state.answers[i];
     if (ans === null) unanswered++;
@@ -353,11 +500,16 @@ function submitQuiz() {
   const totalGradable = state.questions.filter(q => q.hasAnswer).length;
   const score = totalGradable > 0 ? Math.round((correct / totalGradable) * 100) / 10 : 0;
 
-  document.getElementById('result-score').textContent = score.toFixed(1).replace(/\.0$/, '');
-  document.getElementById('correct-count').textContent = correct;
-  document.getElementById('wrong-count').textContent = wrong;
-  document.getElementById('unanswered-count').textContent = unanswered;
-  document.getElementById('total-count').textContent = state.questions.length;
+  const scoreEl = document.getElementById('result-score');
+  if (scoreEl) scoreEl.textContent = score.toFixed(1).replace(/\.0$/, '');
+  const corrEl = document.getElementById('correct-count');
+  if (corrEl) corrEl.textContent = correct;
+  const wrongEl = document.getElementById('wrong-count');
+  if (wrongEl) wrongEl.textContent = wrong;
+  const unEl = document.getElementById('unanswered-count');
+  if (unEl) unEl.textContent = unanswered;
+  const totalEl = document.getElementById('total-count');
+  if (totalEl) totalEl.textContent = state.questions.length;
 
   renderReview();
   showScreen('screen-result');
@@ -365,11 +517,13 @@ function submitQuiz() {
 
 function renderReview() {
   const area = document.getElementById('review-area');
+  if (!area) return;
   area.innerHTML = '';
 
   state.questions.forEach((q, i) => {
     const ans = state.answers[i];
     let status, statusText;
+
     if (!q.hasAnswer) { status = 'unanswered'; statusText = 'Chưa có đáp án'; }
     else if (ans === null) { status = 'unanswered'; statusText = 'Chưa làm'; }
     else if (ans === q.answer) { status = 'correct'; statusText = 'Đúng'; }
@@ -408,19 +562,26 @@ function renderReview() {
   });
 }
 
-document.getElementById('btn-retry').addEventListener('click', () => {
-  document.getElementById('btn-start').click();
-});
-document.getElementById('btn-home').addEventListener('click', () => {
-  clearInterval(state.timer);
-  showScreen('screen-home');
-});
+function initResultButtons() {
+  const btnRetry = document.getElementById('btn-retry');
+  const btnHome = document.getElementById('btn-home');
 
-// Khởi tạo lightbox khi load
-window.addEventListener('load', initLightbox);
+  if (btnRetry) {
+    btnRetry.addEventListener('click', () => {
+      const btnStart = document.getElementById('btn-start');
+      if (btnStart) btnStart.click();
+    });
+  }
+  if (btnHome) {
+    btnHome.addEventListener('click', () => {
+      clearInterval(state.timer);
+      showScreen('screen-home');
+    });
+  }
+}
 
 // ============================================================
-//  FORM BÁO LỖI (Web3Forms)
+//  12. FORM BÁO LỖI (Web3Forms)
 // ============================================================
 
 function initReportForm() {
@@ -436,9 +597,11 @@ function initReportForm() {
 
   function openModal() {
     modal.classList.add('active');
-    statusEl.textContent = '';
-    statusEl.className = 'report-status';
-    setTimeout(() => document.getElementById('report-name').focus(), 100);
+    if (statusEl) { statusEl.textContent = ''; statusEl.className = 'report-status'; }
+    setTimeout(() => {
+      const nameInput = document.getElementById('report-name');
+      if (nameInput) nameInput.focus();
+    }, 100);
   }
 
   function closeModal() {
@@ -446,36 +609,38 @@ function initReportForm() {
   }
 
   fab.addEventListener('click', openModal);
-  closeBtn.addEventListener('click', closeModal);
-  cancelBtn.addEventListener('click', closeModal);
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
 
-  // Click ra ngoài modal để đóng
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeModal();
   });
 
-  // ESC để đóng
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
   });
 
-  // Xử lý gửi form
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const name = document.getElementById('report-name').value.trim();
-    const message = document.getElementById('report-message').value.trim();
+    const nameInput = document.getElementById('report-name');
+    const msgInput = document.getElementById('report-message');
+    const name = nameInput ? nameInput.value.trim() : '';
+    const message = msgInput ? msgInput.value.trim() : '';
 
     if (!name || !message) {
-      statusEl.textContent = '⚠ Vui lòng điền đầy đủ tên và nội dung báo lỗi.';
-      statusEl.className = 'report-status error';
+      if (statusEl) {
+        statusEl.textContent = '⚠ Vui lòng điền đầy đủ tên và nội dung báo lỗi.';
+        statusEl.className = 'report-status error';
+      }
       return;
     }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = 'Đang gửi...';
-    statusEl.textContent = '';
-    statusEl.className = 'report-status';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang gửi...';
+    }
+    if (statusEl) { statusEl.textContent = ''; statusEl.className = 'report-status'; }
 
     try {
       const formData = new FormData(form);
@@ -491,24 +656,43 @@ function initReportForm() {
       const result = await response.json();
 
       if (result.success) {
-        statusEl.textContent = '✅ Đã gửi báo lỗi! Cảm ơn bạn.';
-        statusEl.className = 'report-status success';
+        if (statusEl) {
+          statusEl.textContent = '✅ Đã gửi báo lỗi! Cảm ơn bạn.';
+          statusEl.className = 'report-status success';
+        }
         form.reset();
         setTimeout(closeModal, 1800);
       } else {
-        statusEl.textContent = '❌ ' + (result.message || 'Gửi thất bại, thử lại sau.');
-        statusEl.className = 'report-status error';
+        if (statusEl) {
+          statusEl.textContent = '❌ ' + (result.message || 'Gửi thất bại, thử lại sau.');
+          statusEl.className = 'report-status error';
+        }
       }
     } catch (err) {
       console.error('Report form error:', err);
-      statusEl.textContent = '❌ Không kết nối được. Kiểm tra mạng rồi thử lại.';
-      statusEl.className = 'report-status error';
+      if (statusEl) {
+        statusEl.textContent = '❌ Không kết nối được. Kiểm tra mạng rồi thử lại.';
+        statusEl.className = 'report-status error';
+      }
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Gửi báo lỗi';
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Gửi báo lỗi';
+      }
     }
   });
 }
 
-// Gọi khi load trang
-window.addEventListener('load', initReportForm);
+// ============================================================
+//  13. KHỞI TẠO KHI LOAD
+// ============================================================
+
+window.addEventListener('load', () => {
+  initLightbox();
+  initChapterCheckboxes();
+  updatePasswordVisibility();
+  initStartButton();
+  initNavigation();
+  initResultButtons();
+  initReportForm();
+});

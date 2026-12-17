@@ -51,6 +51,15 @@
           </div>
         </label>
       </div>
+      
+<!-- Ô nhập mật khẩu (ẩn mặc định, hiện khi chọn chương có khóa) -->
+<div id="password-area" class="password-area" style="display:none;">
+  <label class="password-label">
+    🔒 Vui lòng nhập mật khẩu làm bài:
+    <input type="password" id="chapter-password" placeholder="Nhập mật khẩu..." autocomplete="off">
+  </label>
+  <p id="password-error" class="password-error"></p>
+</div>
 
       <button id="btn-start" class="btn-primary">Bắt đầu làm bài</button>
       <p id="home-error" class="error-msg"></p>
@@ -132,7 +141,7 @@
 
     <form id="report-form">
       <!-- Access key Web3Forms -->
-      <input type="hidden" name="access_key" value="ffc5f585-a320-4cfe-86e3-b2ed53e4f6a5">
+      <input type="hidden" name="access_key" value="DÁN_ACCESS_KEY_CỦA_BẠN_VÀO_ĐÂY">
       <input type="hidden" name="subject" value="Báo lỗi từ website ôn tập">
       <input type="hidden" name="from_name" value="Website ôn tập Mạch điện">
 

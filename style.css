@@ -711,4 +711,60 @@ h1 {
     padding: 10px 16px;
     font-size: .85rem;
   }
+
+/* ============================================================
+   Ô NHẬP MẬT KHẨU CHƯƠNG
+   ============================================================ */
+
+.password-area {
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  animation: fadeIn .2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.password-label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  color: #92400e;
+  font-size: .95rem;
+}
+
+.password-label input {
+  padding: 10px 14px;
+  border: 2px solid #f59e0b;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color .15s;
+}
+
+.password-label input:focus {
+  outline: none;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .2);
+}
+
+.password-error {
+  margin-top: 8px;
+  color: #dc2626;
+  font-weight: 600;
+  font-size: .9rem;
+  min-height: 1.2em;
+}
+
+/* Badge khóa trên thẻ chương */
+.chapter-card.locked .chapter-num::after {
+  content: " 🔒";
+  font-size: .85em;
 }

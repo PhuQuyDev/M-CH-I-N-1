@@ -1,3 +1,7 @@
+window.CHUONG_3_CONFIG = {
+  password: "DONE5K"
+};
+
 window.CHUONG_3 = [
   {
     question: "Hình vẽ bên là đồ thị dạng sóng của dòng điện $i = I_m.\\sin(\\omega t + \\varphi)$ (đồ thị hình sin dao động giữa $+I_m$ và $-I_m$):",

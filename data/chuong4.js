@@ -1,3 +1,7 @@
+window.CHUONG_4_CONFIG = {
+  password: "DONE5K"   // ← đổi thành mật khẩu bạn muốn
+};
+
 window.CHUONG_4 = [
   {
     question: "Trong mạng xoay chiều 3 pha suất điện động của các pha dao động cùng ......, cùng ...... và lệch pha nhau một góc ......",

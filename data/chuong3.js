@@ -199,6 +199,6 @@ window.CHUONG_3 = [
       "Mạch xoay chiều 1 pha bằng phương pháp véc tơ",
       "Mạch xoay chiều 1 pha không phân nhánh"
     ],
-    answer: 1
+    answer: 3
   }
 ];
